@@ -1,0 +1,49 @@
+# Rosetta-ish, Git-North's fork of Proton-ish, from the prototype pre-releases of Git-North/Rosetta-ish. Its release
+# workflow rewrites version and sha256 here (bin/update-cask). Modelled on Proton-ish's own cask in
+# MagnusPladsen/homebrew-tap, with this fork's bundle id and disk image. [Claude Opus 5.5, 2026-12-13]
+cask "rosetta-ish" do
+  version "1.0.82-prototype"
+  sha256 "7e79880983454aab88c3271786699fb8df373837cc0fcb1275b3e084a0c9aa99"
+
+  url "https://github.com/Git-North/Rosetta-ish/releases/download/v#{version}/Rosetta-ish-#{version}.dmg"
+  name "Rosetta-ish"
+  desc "Fork of Proton-ish: Steam Play for the Steam client"
+  homepage "https://github.com/Git-North/Rosetta-ish"
+
+  # Prototypes are GitHub pre-releases, which livecheck's release strategies skip; the release workflow pushes them.
+  livecheck do
+    skip "Updated by the Rosetta-ish release workflow"
+  end
+
+  depends_on arch: :arm64
+  depends_on macos: :sequoia
+
+  app "Rosetta-ish.app"
+
+  uninstall quit: "io.github.git-north.rosetta-ish"
+
+  # Same as Proton-ish's cask: the app's own --remove-everything undoes what it set up, if the app is still there.
+  zap early_script: {
+        executable: "/bin/test",
+        args:       ["-x", "#{staged_path}/Rosetta-ish.app/Contents/MacOS/NotProtonApp"],
+      },
+      script:       {
+        executable: "Rosetta-ish.app/Contents/MacOS/NotProtonApp",
+        args:       ["--remove-everything"],
+      },
+      trash:        [
+        "~/Library/Caches/io.github.git-north.rosetta-ish",
+        "~/Library/HTTPStorages/io.github.git-north.rosetta-ish",
+        "~/Library/HTTPStorages/io.github.git-north.rosetta-ish.binarycookies",
+        "~/Library/Preferences/io.github.git-north.rosetta-ish.plist",
+        "~/Library/WebKit/io.github.git-north.rosetta-ish",
+      ]
+
+  caveats <<~EOS
+    Rosetta-ish is a prototype and is not notarized by Apple. If macOS refuses to open it, run:
+
+      xattr -dr com.apple.quarantine "#{appdir}/Rosetta-ish.app"
+
+    or allow it under System Settings → Privacy & Security → Open Anyway.
+  EOS
+end
