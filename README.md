@@ -17,9 +17,10 @@ Update with `brew upgrade --cask`. Quit Steam before installing, upgrading or re
 ## How casks are updated
 
 Each project's release workflow clones this tap and runs `bin/update-cask <cask> <version> <sha256>`, which sets the
-new version and checksum, commits and pushes. The workflows need a repository secret `TAP_TOKEN`: a fine-grained
-personal access token with **Contents: read and write** on `Git-North/homebrew-tap` only. Without it, a release still
-publishes and the workflow skips the tap with a warning.
+new version and checksum, commits and pushes. The workflows push with a token from a GitHub App
+that has **Contents: read and write** and is installed on `Git-North/homebrew-tap` only. Each project needs the app's
+client ID as the repository variable `TAP_APP_CLIENT_ID` and its private key as the secret `TAP_APP_PRIVATE_KEY`.
+Without them, a release still publishes and the workflow skips the tap with a warning.
 
 ## Moving from the old Millennium tap
 
