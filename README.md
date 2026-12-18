@@ -1,16 +1,18 @@
-# Git-North Homebrew tap
+# Lavabo
 
-One tap for Git-North's macOS projects.
+Git-North's packages: a Homebrew tap for macOS (`Casks/`, `Formula/`) and a Scoop bucket for Windows (`bucket/`).
+
+## Homebrew
 
 ```sh
-brew tap git-north/tap
-brew trust git-north/tap
+brew tap git-north/lavabo
+brew trust git-north/lavabo
 ```
 
 | Cask | Project | Install |
 | --- | --- | --- |
-| `millennium` | [Millennium](https://github.com/Git-North/Millennium), Steam client modding with extra-inject support | `brew install --cask git-north/tap/millennium` |
-| `rosetta-ish` | [Rosetta-ish](https://github.com/Git-North/Rosetta-ish), a prototype fork of Proton-ish | `brew install --cask git-north/tap/rosetta-ish` |
+| `millennium` | [Millennium](https://github.com/Git-North/Millennium), Steam client modding with extra-inject support | `brew install --cask git-north/lavabo/millennium` |
+| `rosetta-ish` | [Rosetta-ish](https://github.com/Git-North/Rosetta-ish), a prototype fork of Proton-ish | `brew install --cask git-north/lavabo/rosetta-ish` |
 
 Update with `brew upgrade --cask`. Quit Steam before installing, upgrading or removing Millennium.
 
@@ -18,17 +20,30 @@ Update with `brew upgrade --cask`. Quit Steam before installing, upgrading or re
 
 Each project's release workflow clones this tap and runs `bin/update-cask <cask> <version> <sha256>`, which sets the
 new version and checksum, commits and pushes. The workflows need a repository secret `TAP_TOKEN`: a fine-grained
-personal access token with **Contents: read and write** on `Git-North/homebrew-tap` only. Without it, a release still
+personal access token with **Contents: read and write** on `Git-North/homebrew-lavabo` only. Without it, a release still
 publishes and the workflow skips the tap with a warning.
+
+## Scoop
+
+```powershell
+scoop bucket add lavabo https://github.com/Git-North/homebrew-lavabo
+```
+
+Then `scoop install lavabo/<app>`. The bucket has no apps yet; cubevision is the first planned.
+
+## Tapped as git-north/tap before the rename
+
+This repo used to be `Git-North/homebrew-tap`. A tap made then keeps working with nothing to do: GitHub redirects the
+old name, so `brew update` and `brew upgrade` still reach this repo. New installs use `git-north/lavabo`.
 
 ## Moving from the old Millennium tap
 
 ```sh
 brew uninstall --cask git-north/millennium/millennium
 brew untap git-north/millennium
-brew tap git-north/tap
-brew trust git-north/tap
-brew install --cask git-north/tap/millennium
+brew tap git-north/lavabo
+brew trust git-north/lavabo
+brew install --cask git-north/lavabo/millennium
 ```
 
 Uninstalling keeps plugins, themes and config.
