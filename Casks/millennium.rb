@@ -32,6 +32,15 @@ cask "millennium" do
     ],
   }
 
+  # Clears the quarantine flag on the unpacked bundle before the installer copies from it, so the runtime and
+  # "Steam Millennium.app" do not inherit it. Why: the user asked for quarantine removal in the install itself.
+  # [Claude Opus 5.5, 2026-12-18]
+  preflight_steps do
+    run "/usr/bin/xattr",
+        args:           ["-dr", "com.apple.quarantine", "{{staged_path}}"],
+        writable_paths: ["{{staged_path}}"]
+  end
+
   # Removes the wrapper app and the runtime folder only; plugins, themes and config.json stay.
   uninstall script: {
     executable: "/bin/sh",
