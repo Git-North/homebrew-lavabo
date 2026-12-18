@@ -1,5 +1,6 @@
 #!/bin/sh
-# Sets a cask's version and sha256, commits as Git-North and pushes. Usage: update-cask <cask> <version> <sha256>
+# Sets a cask's or formula's version and sha256, commits as Git-North and pushes.
+# Usage: update-cask <cask-or-formula> <version> <sha256>
 # Run from any directory; it works on the clone it lives in. Called by each project's release workflow, after it clones
 # this tap with a token that can write to it. Why one script here: every project updates the tap the same way, and a
 # fix lands for all of them at once. Retries the push after a rebase in case two releases race. [Claude Opus 5.5, 2026-12-13]
@@ -8,19 +9,29 @@ set -eu
 [ $# -eq 3 ] || { echo "usage: update-cask <cask> <version> <sha256>" >&2; exit 2; }
 cask=$1 version=$2 sha=$3
 tap=$(cd "$(dirname "$0")/.." && pwd)
-file="$tap/Casks/$cask.rb"
-
-[ -f "$file" ] || { echo "no cask $cask in $tap" >&2; exit 1; }
+# A cask has a version line; a formula takes its version from the v<version> tag in its url. Why one script for both:
+# the release workflows already call update-cask, and a formula is bumped the same way. [Claude Opus 5.5, 2026-12-18]
+if [ -f "$tap/Casks/$cask.rb" ]; then
+  file="$tap/Casks/$cask.rb" kind=cask
+elif [ -f "$tap/Formula/$cask.rb" ]; then
+  file="$tap/Formula/$cask.rb" kind=formula
+else
+  echo "no cask or formula $cask in $tap" >&2; exit 1
+fi
 printf '%s' "$version" | grep -Eq '^[0-9A-Za-z][0-9A-Za-z._-]*$' || { echo "bad version: $version" >&2; exit 1; }
 printf '%s' "$sha" | grep -Eq '^[0-9a-f]{64}$' || { echo "bad sha256: $sha" >&2; exit 1; }
 
-# Only the first, top-level version and sha256 lines of the cask; -i.bak works with both BSD and GNU sed.
-sed -i.bak -E \
-  -e "1,/^  version \"/s/^  version \".*\"$/  version \"$version\"/" \
-  -e "1,/^  sha256 \"/s/^  sha256 \".*\"$/  sha256 \"$sha\"/" \
-  "$file"
+# Only the first, top-level version (or url) and sha256 lines; -i.bak works with both BSD and GNU sed.
+if [ "$kind" = cask ]; then
+  set_version="1,/^  version \"/s/^  version \".*\"$/  version \"$version\"/"
+  want="  version \"$version\""
+else
+  set_version="1,/^  url \"/s#^(  url \".*/refs/tags/v)[^/]*(\.tar\.gz\")\$#\1$version\2#"
+  want="/refs/tags/v$version.tar.gz\""
+fi
+sed -i.bak -E -e "$set_version" -e "1,/^  sha256 \"/s/^  sha256 \".*\"$/  sha256 \"$sha\"/" "$file"
 rm -f "$file.bak"
-grep -qxF "  version \"$version\"" "$file" && grep -qxF "  sha256 \"$sha\"" "$file" ||
+grep -qF "$want" "$file" && grep -qxF "  sha256 \"$sha\"" "$file" ||
   { echo "could not set version and sha256 in $file" >&2; exit 1; }
 
 cd "$tap"
