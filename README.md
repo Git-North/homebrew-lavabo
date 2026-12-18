@@ -16,7 +16,7 @@ brew trust git-north/lavabo
 | --- | --- | --- |
 | `cubevision` | [cubevision](https://github.com/Git-North/cubevision), reads a Rubik's Cube's moves from a camera or a video | `brew install --HEAD git-north/lavabo/cubevision` until its first release, then `brew install git-north/lavabo/cubevision` |
 
-Update with `brew upgrade --cask`. Quit Steam before installing, upgrading or removing Millennium.
+Update casks with `brew upgrade --cask` and formulas with `brew upgrade`. Quit Steam before installing, upgrading or removing Millennium.
 
 ## How casks are updated
 

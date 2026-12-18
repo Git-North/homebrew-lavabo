@@ -42,6 +42,8 @@ class Cubevision < Formula
       export CUBE_MODELS="${CUBE_MODELS:-#{models}}"
       exec "#{libexec}/cubevision" "$@"
     SH
+    # Pathname#write leaves the file non-executable. Why: raised by Sourcery on the PR. [Claude Opus 5.5, 2026-12-18]
+    chmod 0755, bin/"cubevision"
   end
 
   def caveats
@@ -56,7 +58,8 @@ class Cubevision < Formula
   test do
     assert_match "cubevision", shell_output("#{bin}/cubevision --help")
     ort = formula_opt_lib("onnxruntime")/shared_library("libonnxruntime")
-    assert_match ort.to_s, (bin/"cubevision").read
+    # The script must hand the library to ORT_DYLIB_PATH, not only mention it. [Claude Opus 5.5, 2026-12-18]
+    assert_match "export ORT_DYLIB_PATH=\"${ORT_DYLIB_PATH:-#{ort}}\"", (bin/"cubevision").read
     assert_path_exists ort
   end
 end
