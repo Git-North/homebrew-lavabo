@@ -14,7 +14,11 @@ brew trust git-north/lavabo
 | `millennium` | [Millennium](https://github.com/Git-North/Millennium), Steam client modding with extra-inject support | `brew install --cask git-north/lavabo/millennium` |
 | `rosetta-ish` | [Rosetta-ish](https://github.com/Git-North/Rosetta-ish), a prototype fork of Proton-ish | `brew install --cask git-north/lavabo/rosetta-ish` |
 
-Update with `brew upgrade --cask`. Quit Steam before installing, upgrading or removing Millennium.
+| Formula | Project | Install |
+| --- | --- | --- |
+| `cubevision` | [cubevision](https://github.com/Git-North/cubevision), reads a Rubik's Cube's moves from a camera or a video | `brew install --HEAD git-north/lavabo/cubevision` until its first release, then `brew install git-north/lavabo/cubevision` |
+
+Update casks with `brew upgrade --cask` and formulas with `brew upgrade`. Quit Steam before installing, upgrading or removing Millennium.
 
 ## How casks are updated
 
