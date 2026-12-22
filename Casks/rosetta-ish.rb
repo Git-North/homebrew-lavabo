@@ -20,6 +20,15 @@ cask "rosetta-ish" do
 
   app "Rosetta-ish.app"
 
+  # Clears the quarantine flag macOS puts on downloads, so the un-notarized prototype opens without the
+  # "cannot be opened" dialog. Why here: Homebrew dropped --no-quarantine, and the user asked for it in the
+  # install itself rather than as a caveat to run by hand. [Claude Opus 5.5, 2026-12-18]
+  postflight_steps do
+    run "/usr/bin/xattr",
+        args:           ["-dr", "com.apple.quarantine", "{{appdir}}/Rosetta-ish.app"],
+        writable_paths: ["{{appdir}}/Rosetta-ish.app"]
+  end
+
   uninstall quit: "io.github.git-north.rosetta-ish"
 
   # Same as Proton-ish's cask: the app's own --remove-everything undoes what it set up, if the app is still there.
@@ -40,10 +49,7 @@ cask "rosetta-ish" do
       ]
 
   caveats <<~EOS
-    Rosetta-ish is a prototype and is not notarized by Apple. If macOS refuses to open it, run:
-
-      xattr -dr com.apple.quarantine "#{appdir}/Rosetta-ish.app"
-
-    or allow it under System Settings → Privacy & Security → Open Anyway.
+    Rosetta-ish is a prototype and is not notarized by Apple. The install clears macOS's quarantine flag on it,
+    so it opens without the Gatekeeper prompt.
   EOS
 end
