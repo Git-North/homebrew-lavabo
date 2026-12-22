@@ -3,7 +3,7 @@
 # MagnusPladsen/homebrew-tap, with this fork's bundle id and disk image. [Claude Opus 5.5, 2026-12-13]
 cask "rosetta-ish" do
   version "1.0.82-prototype"
-  sha256 "7e79880983454aab88c3271786699fb8df373837cc0fcb1275b3e084a0c9aa99"
+  sha256 "d19e0a793d32452e722ce2d672dbebbe54cfdfbcd6fdb3dc729c21ff124612ac"
 
   url "https://github.com/Git-North/Rosetta-ish/releases/download/v#{version}/Rosetta-ish-#{version}.dmg"
   name "Rosetta-ish"
