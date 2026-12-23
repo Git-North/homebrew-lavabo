@@ -10,7 +10,8 @@ class Cubevision < Formula
   # both the tag in the url and the sha256 with bin/update-cask. [Claude Sonnet 5.5, Claude Opus 5.5, 2026-12-18]
   url "https://github.com/Git-North/cubevision/archive/refs/tags/v0.5.0.tar.gz"
   sha256 "0000000000000000000000000000000000000000000000000000000000000000"
-  license "Apache-2.0"
+  # Its own, the algorithms' (MIT) and the typeface's (OFL), both built into it. [Claude Opus 5.6, 2026-12-23]
+  license all_of: ["Apache-2.0", "MIT", "OFL-1.1"]
   head "https://github.com/Git-North/cubevision.git", branch: "main"
 
   depends_on "pkgconf" => :build
@@ -30,6 +31,13 @@ class Cubevision < Formula
   def install
     system "cargo", "install", *std_cargo_args(path: "crates/cubevision")
     libexec.install bin/"cubevision"
+    # What: the notices of what the program holds of others. Why: their licences ask that the notice goes wherever
+    # they go, and Homebrew by itself only takes cubevision's LICENSE. One that was moved or renamed stops the
+    # installation. The algorithms' only where the sources have them: the main branch did not yet when this was
+    # written. [Claude Opus 5.6, 2026-12-23]
+    notices = ["crates/cubevision/assets/fonts/OFL.txt"]
+    notices << "crates/cube-teach/data/LICENSE-algsets.txt" if (buildpath/"crates/cube-teach").directory?
+    (share/"licenses/cubevision").install notices
     ort = formula_opt_lib("onnxruntime")/shared_library("libonnxruntime")
     models = if OS.mac?
       "${HOME}/Library/Application Support/cubevision/models"
@@ -61,5 +69,12 @@ class Cubevision < Formula
     # The script must hand the library to ORT_DYLIB_PATH, not only mention it. [Claude Opus 5.5, 2026-12-18]
     assert_match "export ORT_DYLIB_PATH=\"${ORT_DYLIB_PATH:-#{ort}}\"", (bin/"cubevision").read
     assert_path_exists ort
+    # The notices are there, each for what the program really holds. [Claude Opus 5.6, 2026-12-23]
+    notices = share/"licenses/cubevision"
+    assert_match "SIL OPEN FONT LICENSE", (notices/"OFL.txt").read
+    algorithms = "Moshe Rosenberg"
+    if (libexec/"cubevision").binread.include?(algorithms)
+      assert_match algorithms, (notices/"LICENSE-algsets.txt").read
+    end
   end
 end
